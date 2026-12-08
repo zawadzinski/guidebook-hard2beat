@@ -1,0 +1,20 @@
+# Cloudflare Worker serving only guidebook.hard2beat.vc/api/* (the page stays on GitHub Pages).
+# Deployed 08.12.2026 via the Cloudflare API; `npx wrangler deploy` from this folder does the same.
+# Secrets (never in git): TURNSTILE_SECRET_KEY, AIRTABLE_WEBHOOK_URL, BREVO_API_KEY
+name = "guidebook-api"
+main = "worker/src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+routes = [{ pattern = "guidebook.hard2beat.vc/api/*", zone_name = "hard2beat.vc" }]
+
+[vars]
+ALLOWED_ORIGINS = "https://guidebook.hard2beat.vc"
+GUIDEBOOK_URL = "https://guidebook.hard2beat.vc/"   # TODO: replace with the real guidebook link
+SENDER_EMAIL = "me@hard2beat.vc"
+SENDER_NAME = "Hard2beat"
+BREVO_NEWSLETTER_LIST_ID = ""
+
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }

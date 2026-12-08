@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<!--
+  Brevo transactional template: "Guidebook link"
+  Subject:   Your copy of Poland's Deep Tech: An Investor's Guidebook 2026
+  Preheader: 329 companies, 9 sectors and the capital behind them.
+  Params sent by functions/api/lead.js: params.firstName, params.name, params.company, params.link
+  LOGO: served from the live site (assets/email/h2b-logo.png); works once guidebook.hard2beat.vc is deployed.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
+<title>Your copy of Poland's Deep Tech: An Investor's Guidebook 2026</title>
+<!--[if mso]><style>*{font-family:Arial,sans-serif!important}</style><![endif]-->
+<style>
+  body{margin:0;padding:0;background:#0c0c14}
+  a{color:#eeedf2}
+  @media (max-width:620px){
+    .wrap{width:100%!important}
+    .pad{padding-left:24px!important;padding-right:24px!important}
+    .h1{font-size:28px!important;line-height:32px!important}
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#0c0c14;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#0c0c14;">329 companies, 9 sectors and the capital behind them.&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0c0c14" style="background:#0c0c14;">
+<tr><td align="center" style="padding:40px 12px;">
+
+  <table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;">
+
+    <!-- Logo -->
+    <tr><td class="pad" style="padding:0 40px 28px;">
+      <a href="https://guidebook.hard2beat.vc" target="_blank"><img src="https://guidebook.hard2beat.vc/assets/email/h2b-logo.png" width="160" height="22" alt="Hard2beat" style="display:block;border:0;width:160px;height:22px;"></a>
+    </td></tr>
+
+    <!-- Card -->
+    <tr><td bgcolor="#14142a" style="background:#14142a;border:1px solid #252540;">
+      <!-- gradient rule -->
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td height="4" bgcolor="#6F0080" style="height:4px;line-height:4px;font-size:0;background:#6F0080;background-image:linear-gradient(135deg,#2B3978,#6F0080);">&nbsp;</td></tr></table>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr><td class="pad" style="padding:40px 40px 0;font-family:Inter,'Helvetica Neue',Arial,sans-serif;">
+          <p style="margin:0 0 18px;font-size:11px;line-height:16px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#9b30b0;">329 companies &middot; 9 sectors</p>
+          <h1 class="h1" style="margin:0 0 10px;font-size:34px;line-height:38px;font-weight:900;letter-spacing:-1px;text-transform:uppercase;color:#eeedf2;">Poland's<br>Deep Tech</h1>
+          <p style="margin:0 0 28px;font-size:18px;line-height:24px;font-weight:700;color:#eeedf2;">An Investor's Guidebook 2026</p>
+          <p style="margin:0 0 16px;font-size:16px;line-height:26px;color:#eeedf2;">Hi {{ params.firstName | default : "there" }},</p>
+          <p style="margin:0 0 28px;font-size:15px;line-height:25px;color:#9b99a8;">Here's your copy of the essential guide to Poland's emerging deep-tech ecosystem: its companies, capital and the sectors with the strongest investment potential.</p>
+        </td></tr>
+
+        <!-- Button -->
+        <tr><td class="pad" style="padding:0 40px 32px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+            <td bgcolor="#6F0080" style="background:#6F0080;background-image:linear-gradient(135deg,#2B3978,#6F0080);">
+              <!--[if mso]><v:rect xmlns:v="urn:schemas-microsoft-com:vml" href="{{ params.link }}" style="height:50px;v-text-anchor:middle;width:280px;" stroked="false" fillcolor="#6F0080"><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:2px;">OPEN THE GUIDEBOOK</center></v:rect><![endif]-->
+              <!--[if !mso]><!--><a href="{{ params.link }}" target="_blank" style="display:inline-block;padding:16px 36px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;font-size:13px;line-height:18px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#ffffff;text-decoration:none;">Open the guidebook &rarr;</a><!--<![endif]-->
+            </td>
+          </tr></table>
+        </td></tr>
+
+        <tr><td class="pad" style="padding:0 40px 40px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;">
+          <p style="margin:0 0 28px;font-size:13px;line-height:20px;color:#8a8898;">Button not working? Copy this link into your browser:<br><a href="{{ params.link }}" style="color:#eeedf2;word-break:break-all;">{{ params.link }}</a></p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid #252540;font-size:0;line-height:0;">&nbsp;</td></tr></table>
+          <p style="margin:24px 0 0;font-size:15px;line-height:25px;color:#9b99a8;">Investing in Polish deep tech? Reply to this email. We're happy to talk, and we'll keep you posted on co-investment opportunities.</p>
+          <p style="margin:20px 0 0;font-size:15px;line-height:25px;color:#eeedf2;font-weight:600;">The Hard2beat team</p>
+        </td></tr>
+      </table>
+    </td></tr>
+
+    <!-- Footer -->
+    <tr><td class="pad" style="padding:28px 40px 0;font-family:Inter,'Helvetica Neue',Arial,sans-serif;font-size:12px;line-height:19px;color:#8a8898;">
+      You're receiving this email because you requested the guidebook at our website.<br>
+      <a href="https://guidebook.hard2beat.vc" style="color:#9b99a8;text-decoration:underline;">guidebook.hard2beat.vc</a>
+    </td></tr>
+
+  </table>
+</td></tr>
+</table>
+</body>
+</html>

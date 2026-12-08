@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local testing (`npx wrangler dev`). Never commit .dev.vars.
+# Production values live in the Cloudflare Worker's settings (see SETUP.md).
+GUIDEBOOK_URL=https://example.com/guidebook.pdf
+BREVO_API_KEY=xkeysib-REPLACE_ME
+AIRTABLE_WEBHOOK_URL=https://hooks.airtable.com/workflows/v1/genericWebhook/REPLACE_ME
+TURNSTILE_SECRET_KEY=

@@ -94,6 +94,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--al);outline-offset:
 .form-legal{font-size:12px;color:var(--tm);line-height:1.6;margin-top:14px}
 .form-status{display:none;font-size:13px;line-height:1.6;margin-top:14px;padding:12px 14px;border:1px solid var(--err);color:var(--err)}
 .form-status.show{display:block}
+.cf-turnstile{margin:4px 0 18px;min-height:0}
 .form-done{display:none;text-align:center;padding:24px 0 8px}
 .form-done .check{width:52px;height:52px;margin:0 auto 20px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff}
 .form-done p{font-size:14px;color:var(--ts);line-height:1.7;margin-bottom:24px}
@@ -203,6 +204,7 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
   .nav-cta{padding:8px 12px;font-size:11px;letter-spacing:1px;white-space:nowrap}
 }
 </style>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
 
@@ -286,17 +288,17 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
           <div class="hp" aria-hidden="true"><label>Website<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
           <label class="consent">
             <input name="newsletter" type="checkbox" value="yes">
-            <span>Yes, I'd like to receive the Hard2beat newsletter. You can unsubscribe anytime.</span>
+            <span>Yes, I'd like to receive the Hard2beat newsletter, at most 4 times a year. You can unsubscribe anytime.</span>
           </label>
+          <div class="cf-turnstile"></div>
           <button type="submit" class="btn btn-accent">Download the guidebook</button>
           <div class="form-status" role="alert"></div>
-          <p class="form-legal">By submitting, you agree to our <a href="#" data-privacy target="_blank" rel="noopener">Privacy Policy</a>.</p>
+          <p class="form-legal">Hard2beat uses your details to send you the guidebook and stores them in Airtable and Brevo. The newsletter is optional. More in our <a href="#" data-privacy target="_blank" rel="noopener">Privacy Policy</a>.</p>
         </form>
         <div class="form-done" role="status">
           <div class="check">✓</div>
-          <h3>Thank you. Your copy is ready.</h3>
-          <p>If the download doesn't start automatically, use the button below.</p>
-          <a href="#" class="btn btn-accent" data-report download>Download the PDF</a>
+          <h3>Check your inbox</h3>
+          <p>We've sent the guidebook link to <strong data-done-email></strong>. It should arrive within a minute. If you can't find it, check your spam or promotions folder.</p>
         </div>
       </div>
     </div>
@@ -471,12 +473,13 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
 
 <script>
 // ── Configuration ────────────────────────────────────────────────
-// FORM_ENDPOINT: URL that receives the lead as a JSON POST (name, email, company, newsletter, source).
-// REPORT_URL:    the guidebook PDF, offered once the lead has been stored.
-// PRIVACY_URL:   the privacy policy linked from both forms and the footer.
+// FORM_ENDPOINT:      Cloudflare Worker (worker/src/index.js) on guidebook.hard2beat.vc/api/*: stores the lead, emails the link.
+// TURNSTILE_SITE_KEY: public Turnstile site key (safe to publish). Leave empty to skip the captcha locally.
+// PRIVACY_URL:        the privacy policy linked from the form and the footer.
+// The guidebook link itself is NOT in this file: it lives server-side in the GUIDEBOOK_URL env var.
 const CONFIG={
-  FORM_ENDPOINT:'',
-  REPORT_URL:'',
+  FORM_ENDPOINT:'/api/lead',
+  TURNSTILE_SITE_KEY:'0x4AAAAAAGmDqHoCpEIwzWRo',
   PRIVACY_URL:''
 };
 
@@ -485,7 +488,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 
   if(CONFIG.PRIVACY_URL)document.querySelectorAll('[data-privacy]').forEach(a=>a.href=CONFIG.PRIVACY_URL);
-  if(CONFIG.REPORT_URL)document.querySelectorAll('[data-report]').forEach(a=>a.href=CONFIG.REPORT_URL);
 
   // Recap video: swap the poster for an inline player on click (links fall back to YouTube without JS)
   document.querySelectorAll('[data-play]').forEach(el=>el.addEventListener('click',ev=>{
@@ -506,6 +508,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('.report-form').forEach(form=>{
     const btn=form.querySelector('button[type=submit]'),status=form.querySelector('.form-status');
     const fields=[...form.querySelectorAll('.field input')];
+    const ts=form.querySelector('.cf-turnstile');let tsId=null;
+    if(CONFIG.TURNSTILE_SITE_KEY&&ts){
+      const render=()=>{if(window.turnstile){tsId=turnstile.render(ts,{sitekey:CONFIG.TURNSTILE_SITE_KEY,theme:'dark',size:'flexible'})}else setTimeout(render,200)};
+      render();
+    }
     const check=i=>{const ok=i.checkValidity()&&i.value.trim()!=='';i.setAttribute('aria-invalid',ok?'false':'true');return ok};
     fields.forEach(i=>i.addEventListener('input',()=>{if(i.getAttribute('aria-invalid')==='true')check(i)}));
 
@@ -515,22 +522,28 @@ document.addEventListener('DOMContentLoaded',()=>{
       const bad=fields.filter(i=>!check(i));
       if(bad.length){bad[0].focus();return}
       if(form.website.value)return; // honeypot
-      if(!CONFIG.FORM_ENDPOINT||!CONFIG.REPORT_URL){
-        status.textContent='This form is not connected yet: set FORM_ENDPOINT and REPORT_URL in the page configuration.';
+      const token=tsId!==null&&window.turnstile?turnstile.getResponse(tsId):'';
+      if(CONFIG.TURNSTILE_SITE_KEY&&!token){
+        status.textContent='Please complete the security check above the button.';
         status.classList.add('show');return;
       }
       const label=btn.textContent;btn.disabled=true;btn.textContent='Sending…';
       try{
         const res=await fetch(CONFIG.FORM_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({
           name:form.name.value.trim(),email:form.email.value.trim(),company:form.company.value.trim(),
-          newsletter:form.newsletter.checked,source:'deep-tech-investor-guidebook-2026'
+          newsletter:form.newsletter.checked,website:form.website.value,
+          source:'deep-tech-investor-guidebook-2026',turnstileToken:token
         })});
-        if(!res.ok)throw new Error(res.status);
-        document.querySelectorAll('.form-card').forEach(c=>c.classList.add('done'));
-        window.location.assign(CONFIG.REPORT_URL);
+        const out=await res.json().catch(()=>({}));
+        if(res.status===429)throw new Error('Too many attempts. Please wait a few minutes and try again.');
+        if(!res.ok||!out.ok)throw new Error('');
+        const card=form.closest('.form-card');
+        card.querySelector('[data-done-email]').textContent=form.email.value.trim();
+        card.classList.add('done');
       }catch(e){
-        status.textContent='Something went wrong and your request was not sent. Please try again in a moment.';
+        status.textContent=e.message||'Something went wrong and your request was not sent. Please try again in a moment.';
         status.classList.add('show');
+        if(tsId!==null&&window.turnstile)turnstile.reset(tsId);
       }finally{btn.disabled=false;btn.textContent=label}
     });
   });
