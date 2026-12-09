@@ -4,8 +4,8 @@
 //
 // Launch mode: before LAUNCH_AT (ISO time, default 2026-12-16T09:00:00Z = 10:00 CET) signups are stored
 // in Airtable and queued in KV (PENDING), and no email is sent. A cron trigger (every 5 min) sends the queued
-// emails once LAUNCH_AT has passed, deleting each queue entry after Brevo accepts it. After launch,
-// signups get the email immediately, as before.
+// emails once LAUNCH_AT has passed, deleting each queue entry after Brevo accepts it. The queue can also be
+// sent by hand: POST /api/admin/send-queued (see SETUP.md). After launch, signups get the email immediately.
 import { SUBJECT, HTML } from './email-template.js';
 
 const DEFAULT_LAUNCH = '2026-12-16T09:00:00Z';
@@ -27,31 +27,45 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/admin/send-queued') return handleAdminSend(request, env, url);
     if (url.pathname !== '/api/lead') return json({ error: 'not_found' }, 404);
     if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
     return handleLead(request, env);
   },
   async scheduled(event, env, ctx) {
+    if (env.AUTO_SEND === 'false') return; // manual sending only
     ctx.waitUntil(sendQueued(env));
   },
 };
 
-// Sends queued pre-launch emails once the guidebook is live. Safe to run repeatedly.
-export async function sendQueued(env) {
-  if (!isLive(env) || !env.PENDING) return { skipped: 'not live' };
-  if (!env.GUIDEBOOK_URL || env.GUIDEBOOK_URL === PLACEHOLDER_URL) {
+// Sends queued pre-launch emails. Used by the cron (only after LAUNCH_AT, unless AUTO_SEND is "false")
+// and by the manual admin endpoint. Safe to run repeatedly and from both at once: an entry is locked
+// for 10 minutes while it is being sent and deleted once Brevo accepts it, so nobody gets two emails.
+// One run sends at most BATCH emails (Workers subrequest limit); the next run continues.
+const BATCH = 40;
+const LOCK_MS = 10 * 60 * 1000;
+const hasRealUrl = (env) => !!env.GUIDEBOOK_URL && env.GUIDEBOOK_URL !== PLACEHOLDER_URL;
+
+export async function sendQueued(env, { force = false, dryRun = false } = {}) {
+  if (!env.PENDING) return { skipped: 'no queue' };
+  if (!force && !dryRun && !isLive(env)) return { skipped: 'not live yet', launchAt: new Date(launchAt(env)).toISOString() };
+  if (!dryRun && !hasRealUrl(env)) {
     console.error('GUIDEBOOK_URL is still the placeholder: not sending queued emails');
-    return { skipped: 'no guidebook url' };
+    return { skipped: 'GUIDEBOOK_URL is still the placeholder' };
   }
-  let sent = 0, failed = 0, cursor;
-  const started = Date.now();
+  let sent = 0, failed = 0, waiting = 0, locked = 0, queued = 0, more = false, cursor;
   do {
-    const page = await env.PENDING.list({ cursor, limit: 100 });
+    const page = await env.PENDING.list({ cursor, limit: 1000 });
     for (const k of page.keys) {
-      if (Date.now() - started > 25000) return { sent, failed, more: true }; // next cron run continues
+      queued++;
+      if (dryRun) continue;
+      if (sent + failed >= BATCH) { more = true; continue; }
       const lead = await env.PENDING.get(k.name, 'json');
       if (!lead) continue;
-      if ((lead.attempts || 0) >= 3 && Date.now() - (lead.lastAttempt || 0) < 3600000) continue;
+      const now = Date.now();
+      if ((lead.lockedUntil || 0) > now) { locked++; continue; }
+      if ((lead.attempts || 0) >= 3 && now - (lead.lastAttempt || 0) < 3600000) { waiting++; continue; }
+      await env.PENDING.put(k.name, JSON.stringify({ ...lead, lockedUntil: now + LOCK_MS }));
       try {
         await sendEmail(env, lead);
         await env.PENDING.delete(k.name);
@@ -61,13 +75,37 @@ export async function sendQueued(env) {
         const attempts = (lead.attempts || 0) + 1;
         console.error('queued send failed', k.name, attempts, e);
         // Keep the entry (e.g. Brevo daily quota hit); after 3 tries, retry at most hourly.
-        await env.PENDING.put(k.name, JSON.stringify({ ...lead, attempts, lastAttempt: Date.now() }));
+        await env.PENDING.put(k.name, JSON.stringify({ ...lead, attempts, lastAttempt: Date.now(), lockedUntil: 0 }));
       }
     }
     cursor = page.list_complete ? undefined : page.cursor;
   } while (cursor);
-  console.log('queued emails', { sent, failed });
-  return { sent, failed };
+  const result = dryRun
+    ? { dryRun: true, queued, guidebookUrlSet: hasRealUrl(env) }
+    : { sent, failed, remaining: queued - sent, lockedByOtherRun: locked, waitingForRetry: waiting, more };
+  console.log('queued emails', result);
+  return result;
+}
+
+// Manual trigger: POST /api/admin/send-queued with "Authorization: Bearer <ADMIN_TOKEN>".
+// ?dry=1 only counts the queue. Before LAUNCH_AT it refuses unless ?force=1.
+async function handleAdminSend(request, env, url) {
+  if (!env.ADMIN_TOKEN) return json({ error: 'not_found' }, 404);
+  if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  const given = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  if (!(await safeEqual(given, env.ADMIN_TOKEN))) return json({ error: 'unauthorized' }, 401);
+  const dryRun = url.searchParams.get('dry') === '1';
+  const force = url.searchParams.get('force') === '1';
+  return json(await sendQueued(env, { force, dryRun }));
+}
+
+async function safeEqual(a, b) {
+  const enc = new TextEncoder();
+  const [ha, hb] = await Promise.all([a, b].map((x) => crypto.subtle.digest('SHA-256', enc.encode(x))));
+  const va = new Uint8Array(ha), vb = new Uint8Array(hb);
+  let diff = 0;
+  for (let i = 0; i < va.length; i++) diff |= va[i] ^ vb[i];
+  return diff === 0;
 }
 
 export async function handleLead(request, env) {
