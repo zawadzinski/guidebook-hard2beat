@@ -24,11 +24,31 @@ Status 09.12.2026: page on GitHub Pages, form backend live as a Cloudflare Worke
 - Brevo free plan = 300 emails/day. A bigger queue continues the next day; upgrade Brevo before launch if needed.
 - To move the date, change both `LAUNCH_AT` values (Worker variable + `index.html`).
 
+### Sending the queue by hand
+Needs the Worker secret `ADMIN_TOKEN` (set it in Cloudflare > guidebook-api > Settings > Variables and Secrets;
+without it the endpoint does not exist). Keep the token in your password manager.
+```
+export TOKEN='<ADMIN_TOKEN>'
+# 1. Dry run: how many people are waiting (sends nothing)
+curl -s -X POST -H "Authorization: Bearer $TOKEN" "https://guidebook.hard2beat.vc/api/admin/send-queued?dry=1"
+# 2. Send (after 10:00 CET on 16.12)
+curl -s -X POST -H "Authorization: Bearer $TOKEN" "https://guidebook.hard2beat.vc/api/admin/send-queued"
+# 2b. Send before LAUNCH_AT (deliberate early send)
+curl -s -X POST -H "Authorization: Bearer $TOKEN" "https://guidebook.hard2beat.vc/api/admin/send-queued?force=1"
+```
+- One call sends up to 40 emails. Repeat while the answer says `"more": true`.
+- It refuses to send while `GUIDEBOOK_URL` is the placeholder.
+- Nobody gets two emails: each person is removed from the queue once sent, and locked while being sent,
+  so the manual run and the cron can overlap safely.
+- To switch the automatic 10:00 send off and only send by hand, add the variable `AUTO_SEND` = `false`.
+
 ## Configuration (Cloudflare > Workers & Pages > guidebook-api > Settings > Variables and Secrets)
 | Name | Type | Value |
 |---|---|---|
 | `GUIDEBOOK_URL` | variable | link to the guidebook (TODO: real link, needed before launch) |
 | `LAUNCH_AT` | variable | 2026-12-16T09:00:00Z |
+| `AUTO_SEND` | variable, optional | `false` turns off the automatic send at launch |
+| `ADMIN_TOKEN` | secret, optional | enables the manual send endpoint |
 | `SENDER_EMAIL` / `SENDER_NAME` | variable | we@hard2beat.vc / Hard2beat (domain authenticated in Brevo) |
 | `REPLY_TO` | variable, optional | where replies go, if not the sender |
 | `ALLOWED_ORIGINS` | variable | https://guidebook.hard2beat.vc |

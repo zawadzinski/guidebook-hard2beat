@@ -25,12 +25,12 @@ const clean = (v, max) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ')
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.pathname === '/api/admin/send-queued') return handleAdminSend(request, env, url);
     if (url.pathname !== '/api/lead') return json({ error: 'not_found' }, 404);
     if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
-    return handleLead(request, env);
+    return handleLead(request, env, ctx);
   },
   async scheduled(event, env, ctx) {
     if (env.AUTO_SEND === 'false') return; // manual sending only
@@ -41,8 +41,8 @@ export default {
 // Sends queued pre-launch emails. Used by the cron (only after LAUNCH_AT, unless AUTO_SEND is "false")
 // and by the manual admin endpoint. Safe to run repeatedly and from both at once: an entry is locked
 // for 10 minutes while it is being sent and deleted once Brevo accepts it, so nobody gets two emails.
-// One run sends at most BATCH emails (Workers subrequest limit); the next run continues.
-const BATCH = 40;
+// One run sends at most BATCH emails (Workers subrequest limit: each email = Brevo + Airtable call); the next run continues.
+const BATCH = 20;
 const LOCK_MS = 10 * 60 * 1000;
 const hasRealUrl = (env) => !!env.GUIDEBOOK_URL && env.GUIDEBOOK_URL !== PLACEHOLDER_URL;
 
@@ -70,6 +70,7 @@ export async function sendQueued(env, { force = false, dryRun = false } = {}) {
         await sendEmail(env, lead);
         await env.PENDING.delete(k.name);
         sent++;
+        await markReportSent(env, lead).catch((e) => console.error('airtable report-sent failed', k.name, e));
       } catch (e) {
         failed++;
         const attempts = (lead.attempts || 0) + 1;
@@ -108,7 +109,7 @@ async function safeEqual(a, b) {
   return diff === 0;
 }
 
-export async function handleLead(request, env) {
+export async function handleLead(request, env, ctx) {
   if (!(request.headers.get('Content-Type') || '').includes('application/json')) {
     return json({ error: 'unsupported_media_type' }, 415);
   }
@@ -194,6 +195,12 @@ export async function handleLead(request, env) {
 
   // The email is the only way the visitor gets the link, so a failed send is a failed request.
   if (email.status === 'rejected') return json({ error: 'email_failed' }, 502);
+  // Stamp "Deeptech Report Sent At" a little later, so the row created above exists by then.
+  const stamp = async () => {
+    await new Promise((r) => setTimeout(r, 20000));
+    await markReportSent(env, lead).catch((e) => console.error('airtable report-sent failed', e));
+  };
+  if (ctx) ctx.waitUntil(stamp());
   return json({ ok: true, mode: 'sent' });
 }
 
@@ -207,6 +214,22 @@ async function saveToAirtable(env, lead, now) {
     body: JSON.stringify({ ...lead, consentAt: now }),
   });
   if (!res.ok) throw new Error(`airtable ${res.status}: ${await res.text()}`);
+}
+
+// Airtable automation "Guidebook: report sent": sets only "Deeptech Report Sent At" on the lead's
+// Web Leads row(s) with Source = deep-tech-investor-guidebook-2026. Optional: skipped if not configured.
+async function markReportSent(env, lead) {
+  if (!env.AIRTABLE_REPORT_SENT_WEBHOOK_URL) return 'skipped';
+  const res = await fetch(env.AIRTABLE_REPORT_SENT_WEBHOOK_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: lead.email,
+      source: lead.source || 'deep-tech-investor-guidebook-2026',
+      sentAt: new Date().toISOString(),
+    }),
+  });
+  if (!res.ok) throw new Error(`airtable report-sent ${res.status}: ${await res.text()}`);
 }
 
 async function sendEmail(env, lead) {
