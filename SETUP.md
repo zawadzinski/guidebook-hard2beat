@@ -1,6 +1,6 @@
 # Guidebook form: how it works and how to maintain it
 
-Status 08.12.2026: page on GitHub Pages, form backend live as a Cloudflare Worker.
+Status 09.12.2026: page on GitHub Pages, form backend live as a Cloudflare Worker, pre-launch mode until 16.12.2026 10:00 CET.
 
 ## Architecture
 - **Page:** `index.html` + `assets/`, served by GitHub Pages at guidebook.hard2beat.vc (DNS proxied by Cloudflare).
@@ -8,22 +8,35 @@ Status 08.12.2026: page on GitHub Pages, form backend live as a Cloudflare Worke
   `POST /api/lead` validates the fields, checks the honeypot, the Origin, a rate limit (5/min per IP) and
   the Turnstile captcha, then:
   1. posts the lead to an Airtable automation webhook ("Guidebook leads: website signup" in Hard2beat Intranet),
-     which adds a row to the **Guidebook leads** table. No Airtable token exists anywhere.
+     which adds a row to the **Web Leads** table (Source = deep-tech-investor-guidebook-2026). No Airtable token exists anywhere.
   2. sends the email with the guidebook link via the Brevo API (HTML built from `email/guidebook-email.html`).
   3. adds newsletter opt-ins to a Brevo list, if `BREVO_NEWSLETTER_LIST_ID` is set.
   The page only says "check your inbox". The link is never shown on the page.
 
+## Launch mode (publication Wed 16.12.2026, 10:00 CET = 09:00 UTC)
+- The switch is keyed off one date: `CONFIG.LAUNCH_AT` in `index.html` and `LAUNCH_AT` in the Worker. No redeploy needed at launch.
+- **Before launch** the page shows a countdown and "we'll email you the link at 10:00 CET". The Worker stores the lead in
+  Airtable and queues it in the KV namespace `guidebook-pending` (binding `PENDING`); no email is sent.
+  The done panel says "You're on the list".
+- **At launch** a Cron Trigger (every 5 min) emails everyone in the queue and removes them. Failed sends are retried
+  (after 3 failures, once an hour). The cron sends nothing while `GUIDEBOOK_URL` is still the placeholder.
+- **After launch** the countdown disappears (no reload needed) and signups get the email immediately, as before.
+- Brevo free plan = 300 emails/day. A bigger queue continues the next day; upgrade Brevo before launch if needed.
+- To move the date, change both `LAUNCH_AT` values (Worker variable + `index.html`).
+
 ## Configuration (Cloudflare > Workers & Pages > guidebook-api > Settings > Variables and Secrets)
 | Name | Type | Value |
 |---|---|---|
-| `GUIDEBOOK_URL` | variable | link to the guidebook (TODO: real link) |
-| `SENDER_EMAIL` / `SENDER_NAME` | variable | me@hard2beat.vc / Hard2beat (verified in Brevo) |
+| `GUIDEBOOK_URL` | variable | link to the guidebook (TODO: real link, needed before launch) |
+| `LAUNCH_AT` | variable | 2026-12-16T09:00:00Z |
+| `SENDER_EMAIL` / `SENDER_NAME` | variable | we@hard2beat.vc / Hard2beat (domain authenticated in Brevo) |
 | `REPLY_TO` | variable, optional | where replies go, if not the sender |
 | `ALLOWED_ORIGINS` | variable | https://guidebook.hard2beat.vc |
 | `BREVO_NEWSLETTER_LIST_ID` | variable, optional | Brevo list ID for newsletter opt-ins |
 | `BREVO_API_KEY` | secret | Brevo > SMTP & API > API keys |
 | `TURNSTILE_SECRET_KEY` | secret | Turnstile widget "guidebook.hard2beat.vc form" |
 | `AIRTABLE_WEBHOOK_URL` | secret | webhook URL of the Airtable automation |
+| `PENDING` | KV binding | namespace `guidebook-pending` (pre-launch queue) |
 
 The Turnstile **site key** is public and set in `CONFIG.TURNSTILE_SITE_KEY` in `index.html`.
 
@@ -34,5 +47,4 @@ Edit `email/guidebook-email.html`, run `node scripts/build-email.mjs`, then `npx
 `npx wrangler deploy` from this folder (uses `wrangler.toml`). Secrets are kept between deploys.
 
 ## Notes
-- `functions/` is the old Cloudflare Pages version and can be deleted.
 - Airtable automation must stay **on** in Airtable, or leads are not stored (emails still go out).

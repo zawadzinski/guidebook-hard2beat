@@ -94,6 +94,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--al);outline-offset:
 .form-legal{font-size:12px;color:var(--tm);line-height:1.6;margin-top:14px}
 .form-status{display:none;font-size:13px;line-height:1.6;margin-top:14px;padding:12px 14px;border:1px solid var(--err);color:var(--err)}
 .form-status.show{display:block}
+.countdown{display:none;margin:0 0 22px;padding:16px 16px 14px;border:1px solid var(--bl);background:var(--bg)}
+.countdown.show{display:block}
+.cd-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--al);margin-bottom:10px}
+.cd-units{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.cd-units div{display:flex;flex-direction:column;align-items:center}
+.cd-units b{font-size:28px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,var(--t) 30%,var(--al));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cd-units span{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);margin-top:6px}
 .cf-turnstile{margin:4px 0 18px;min-height:0}
 .form-done{display:none;text-align:center;padding:24px 0 8px}
 .form-done .check{width:52px;height:52px;margin:0 auto 20px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));display:flex;align-items:center;justify-content:center;font-size:24px;color:#fff}
@@ -267,9 +274,18 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
       </div>
 
       <div class="form-card" id="download">
+        <div class="countdown" data-countdown role="timer" aria-live="off">
+          <div class="cd-label">Published Wed 16.12.2026, 10:00 CET</div>
+          <div class="cd-units">
+            <div><b data-cd="d">0</b><span>days</span></div>
+            <div><b data-cd="h">00</b><span>hours</span></div>
+            <div><b data-cd="m">00</b><span>min</span></div>
+            <div><b data-cd="s">00</b><span>sec</span></div>
+          </div>
+        </div>
         <form class="report-form" novalidate>
           <h2>Get Poland's Deep Tech Investor Guidebook 2026</h2>
-          <p class="form-note">Tell us where to send it and download the full guidebook.</p>
+          <p class="form-note" data-pre="The guidebook is published on Wednesday 16 December at 10:00 CET. Leave your details and we'll email you the link the moment it's out.">Tell us where to send it and download the full guidebook.</p>
           <div class="field">
             <label for="f1-name">Name</label>
             <input id="f1-name" name="name" type="text" autocomplete="name" required>
@@ -291,14 +307,15 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
             <span>Yes, I'd like to receive the Hard2beat newsletter, at most 4 times a year. You can unsubscribe anytime.</span>
           </label>
           <div class="cf-turnstile"></div>
-          <button type="submit" class="btn btn-accent">Download the guidebook</button>
+          <button type="submit" class="btn btn-accent" data-pre="Send me the guidebook">Download the guidebook</button>
           <div class="form-status" role="alert"></div>
           <p class="form-legal">Hard2beat uses your details to send you the guidebook and stores them in Airtable and Brevo. The newsletter is optional. More in our <a href="https://hard2beat.vc/privacy-policy/" data-privacy target="_blank" rel="noopener">Privacy Policy</a>.</p>
         </form>
         <div class="form-done" role="status">
           <div class="check">✓</div>
-          <h3>Check your inbox</h3>
-          <p>We've sent the guidebook link to <strong data-done-email></strong>. It should arrive within a minute. If you can't find it, check your spam or promotions folder.</p>
+          <h3 data-done-title>Check your inbox</h3>
+          <p data-done-sent>We've sent the guidebook link to <strong data-done-email></strong>. It should arrive within a minute. If you can't find it, check your spam or promotions folder.</p>
+          <p data-done-scheduled hidden>We'll email the guidebook link to <strong data-done-email></strong> on Wednesday 16 December at 10:00 CET, as soon as it's published.</p>
         </div>
       </div>
     </div>
@@ -387,7 +404,7 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
       </div></div>
     </div>
     <div style="text-align:center;margin-top:56px" class="reveal">
-      <a href="#download" class="btn btn-accent">Download the guidebook →</a>
+      <a href="#download" class="btn btn-accent" data-pre="Reserve your copy →">Download the guidebook →</a>
     </div>
   </div>
 </section>
@@ -448,7 +465,7 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
     <div class="label-sm">Get the guidebook</div>
     <h2>Discover Poland's next generation of <span class="hl">deep-tech companies.</span></h2>
     <p class="sub">329 companies, nine sectors and the capital behind them, mapped from an investor's perspective.</p>
-    <a href="#download" class="btn btn-accent">Download the guidebook →</a>
+    <a href="#download" class="btn btn-accent" data-pre="Reserve your copy →">Download the guidebook →</a>
   </div>
 </section>
 
@@ -477,7 +494,11 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
 // TURNSTILE_SITE_KEY: public Turnstile site key (safe to publish). Leave empty to skip the captcha locally.
 // PRIVACY_URL:        the privacy policy linked from the form and the footer.
 // The guidebook link itself is NOT in this file: it lives server-side in the GUIDEBOOK_URL env var.
+// LAUNCH_AT:          publication time. Before it, the page shows a countdown and the backend queues the email
+//                     until launch; after it, both switch to sending the link immediately. Keep in sync with the
+//                     Worker's LAUNCH_AT (it defaults to the same time).
 const CONFIG={
+  LAUNCH_AT:'2026-12-16T09:00:00Z',
   FORM_ENDPOINT:'/api/lead',
   TURNSTILE_SITE_KEY:'0x4AAAAAAGmDqHoCpEIwzWRo',
   PRIVACY_URL:'https://hard2beat.vc/privacy-policy/'
@@ -486,6 +507,32 @@ const CONFIG={
 document.addEventListener('DOMContentLoaded',()=>{
   const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('visible');obs.unobserve(x.target)}})},{threshold:.12,rootMargin:'0px 0px -30px 0px'});
   document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+  // Launch mode: countdown + pre-launch copy until LAUNCH_AT, then switch to the live copy without a reload.
+  const launch=Date.parse(CONFIG.LAUNCH_AT);
+  const preEls=[...document.querySelectorAll('[data-pre]')];
+  preEls.forEach(el=>el.dataset.live=el.textContent);
+  const cd=document.querySelector('[data-countdown]');
+  const pad=n=>String(n).padStart(2,'0');
+  const tick=()=>{
+    const left=launch-Date.now();
+    if(!(left>0)){
+      preEls.forEach(el=>el.textContent=el.dataset.live);
+      if(cd)cd.classList.remove('show');
+      return false;
+    }
+    preEls.forEach(el=>el.textContent=el.dataset.pre);
+    if(cd){
+      cd.classList.add('show');
+      const t=Math.floor(left/1000);
+      cd.querySelector('[data-cd=d]').textContent=Math.floor(t/86400);
+      cd.querySelector('[data-cd=h]').textContent=pad(Math.floor(t%86400/3600));
+      cd.querySelector('[data-cd=m]').textContent=pad(Math.floor(t%3600/60));
+      cd.querySelector('[data-cd=s]').textContent=pad(t%60);
+    }
+    return true;
+  };
+  if(tick()){const iv=setInterval(()=>{if(!tick())clearInterval(iv)},1000)}
 
   if(CONFIG.PRIVACY_URL)document.querySelectorAll('[data-privacy]').forEach(a=>a.href=CONFIG.PRIVACY_URL);
 
@@ -538,7 +585,11 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(res.status===429)throw new Error('Too many attempts. Please wait a few minutes and try again.');
         if(!res.ok||!out.ok)throw new Error('');
         const card=form.closest('.form-card');
-        card.querySelector('[data-done-email]').textContent=form.email.value.trim();
+        card.querySelectorAll('[data-done-email]').forEach(el=>el.textContent=form.email.value.trim());
+        const scheduled=out.mode==='scheduled';
+        card.querySelector('[data-done-title]').textContent=scheduled?"You're on the list":'Check your inbox';
+        card.querySelector('[data-done-sent]').hidden=scheduled;
+        card.querySelector('[data-done-scheduled]').hidden=!scheduled;
         card.classList.add('done');
       }catch(e){
         status.textContent=e.message||'Something went wrong and your request was not sent. Please try again in a moment.';

@@ -1,5 +1,5 @@
 # Cloudflare Worker serving only guidebook.hard2beat.vc/api/* (the page stays on GitHub Pages).
-# Deployed 08.12.2026 via the Cloudflare API; `npx wrangler deploy` from this folder does the same.
+# Deployed 08.12.2026 (pre-launch queue added 09.12.2026) via the Cloudflare API; `npx wrangler deploy` from this folder does the same.
 # Secrets (never in git): TURNSTILE_SECRET_KEY, AIRTABLE_WEBHOOK_URL, BREVO_API_KEY
 name = "guidebook-api"
 main = "worker/src/index.js"
@@ -8,9 +8,10 @@ workers_dev = true
 routes = [{ pattern = "guidebook.hard2beat.vc/api/*", zone_name = "hard2beat.vc" }]
 
 [vars]
+LAUNCH_AT = "2026-12-16T09:00:00Z"   # 16.12.2026 10:00 CET; before this, signups are queued
 ALLOWED_ORIGINS = "https://guidebook.hard2beat.vc"
 GUIDEBOOK_URL = "https://guidebook.hard2beat.vc/"   # TODO: replace with the real guidebook link
-SENDER_EMAIL = "me@hard2beat.vc"
+SENDER_EMAIL = "we@hard2beat.vc"
 SENDER_NAME = "Hard2beat"
 BREVO_NEWSLETTER_LIST_ID = ""
 
@@ -18,3 +19,12 @@ BREVO_NEWSLETTER_LIST_ID = ""
 name = "RATE_LIMITER"
 namespace_id = "1001"
 simple = { limit = 5, period = 60 }
+
+# Pre-launch signups waiting for the launch email (key = email)
+[[kv_namespaces]]
+binding = "PENDING"
+id = "e74b17e277344c7f9164cd318aaa0ddd"
+
+# Every 5 min: after LAUNCH_AT (and once GUIDEBOOK_URL is real), email everyone in PENDING
+[triggers]
+crons = ["*/5 * * * *"]
