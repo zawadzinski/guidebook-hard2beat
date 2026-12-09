@@ -24,7 +24,7 @@ body{font-family:var(--f);background:var(--bg);color:var(--t);line-height:1.6;-w
 body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
 .container{max-width:1080px;margin:0 auto;padding:0 32px}
 section{padding:100px 0;position:relative}
-.hl{background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hl{color:var(--al)}
 .label-sm{font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--al);margin-bottom:24px}
 .heading-lg{font-size:clamp(26px,3.2vw,38px);font-weight:800;line-height:1.25;letter-spacing:-.5px;margin-bottom:28px}
 .body-text{font-size:15px;line-height:1.8;color:var(--ts)}
@@ -62,7 +62,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--al);outline-offset:
 .hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:64px;align-items:center}
 .hero-eyebrow{display:inline-flex;align-items:center;gap:10px;padding:7px 18px;border:1px solid var(--bl);border-radius:100px;font-size:12px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--ts);margin-bottom:36px;animation:fadeDown .8s ease-out}
 .hero-eyebrow .dot{width:6px;height:6px;background:var(--al);border-radius:50%;animation:pulse 2s ease-in-out infinite}
-.hero-title{font-size:clamp(44px,6.4vw,82px);font-weight:900;line-height:.95;letter-spacing:-2.5px;text-transform:uppercase;margin-bottom:20px;animation:fadeUp .8s ease-out .15s both;background:linear-gradient(135deg,var(--t) 40%,var(--al) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-title{font-size:clamp(44px,6.4vw,82px);font-weight:900;line-height:.95;letter-spacing:-2.5px;text-transform:uppercase;margin-bottom:20px;animation:fadeUp .8s ease-out .15s both;color:var(--t)}
 .hero-sub{font-size:clamp(18px,2.3vw,26px);font-weight:700;color:var(--t);line-height:1.3;margin-bottom:20px;animation:fadeUp .8s ease-out .3s both}
 .hero-tagline{font-size:16px;color:var(--ts);max-width:500px;line-height:1.7;animation:fadeUp .8s ease-out .42s both}
 .partners{margin-top:44px;animation:fadeUp .8s ease-out .6s both}
@@ -94,12 +94,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--al);outline-offset:
 .form-legal{font-size:12px;color:var(--tm);line-height:1.6;margin-top:14px}
 .form-status{display:none;font-size:13px;line-height:1.6;margin-top:14px;padding:12px 14px;border:1px solid var(--err);color:var(--err)}
 .form-status.show{display:block}
-.countdown{display:none;margin:0 0 22px;padding:16px 16px 14px;border:1px solid var(--bl);background:var(--bg)}
+.countdown{display:none;margin:0 0 22px;padding:18px 16px 16px;text-align:center;border:1px solid var(--bl);background:var(--bg)}
 .countdown.show{display:block}
-.cd-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--al);margin-bottom:10px}
+.cd-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--al);margin-bottom:12px}
+.cd-date{margin-top:14px;padding-top:12px;border-top:1px solid var(--bd);font-size:13px;color:var(--ts)}
 .cd-units{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
 .cd-units div{display:flex;flex-direction:column;align-items:center}
-.cd-units b{font-size:28px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,var(--t) 30%,var(--al));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.cd-units b{font-size:28px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:var(--t)}
 .cd-units span{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--tm);margin-top:6px}
 .cf-turnstile{margin:4px 0 18px;min-height:0}
 .form-done{display:none;text-align:center;padding:24px 0 8px}
@@ -113,7 +114,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--al);outline-offset:
 .opp-inner{max-width:740px;margin:0 auto;text-align:center}
 .opp-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:56px}
 .opp-fact{padding:28px 16px;border:1px solid var(--bd);background:var(--bgc);text-align:center}
-.opp-fact .of-num{font-size:38px;font-weight:900;line-height:1;margin-bottom:10px;background:linear-gradient(135deg,var(--t) 30%,var(--al));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.opp-fact .of-num{font-size:38px;font-weight:900;line-height:1;margin-bottom:10px;color:var(--t)}
 .opp-fact .of-desc{font-size:12px;color:var(--ts);letter-spacing:.3px;line-height:1.5}
 
 /* AUDIENCE */
@@ -132,7 +133,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--al);outline-offset:
 .tl-item{display:grid;grid-template-columns:64px 1fr;gap:20px;padding:28px 0;position:relative}
 .tl-item::before{content:'';position:absolute;left:-32px;top:36px;width:8px;height:8px;border-radius:50%;background:var(--al);box-shadow:0 0 12px var(--ag)}
 .tl-item+.tl-item{border-top:1px solid var(--bd)}
-.tl-num{font-size:24px;font-weight:900;line-height:1.1;background:linear-gradient(135deg,var(--t) 30%,var(--al));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.tl-num{font-size:24px;font-weight:900;line-height:1.1;color:var(--t)}
 .tl-body h3{font-size:18px;font-weight:700;margin-bottom:6px}
 .tl-body p{font-size:14px;color:var(--ts);line-height:1.7}
 .sectors{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
@@ -233,7 +234,7 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
     </div>
     <div class="nav-right">
       <span class="nav-date">2026 Edition</span>
-      <a href="#download" class="nav-cta nav-cta--alt">Get the guidebook</a>
+      <a href="#download" class="nav-cta nav-cta--alt" data-pre="Reserve your copy">Get the guidebook</a>
     </div>
   </div>
 </nav>
@@ -256,7 +257,7 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
   <div class="container">
     <div class="hero-grid">
       <div>
-        <div class="hero-eyebrow"><span class="dot"></span>329 companies · 9 sectors</div>
+        <div class="hero-eyebrow"><span class="dot"></span><span data-pre="Publishing Wed 16.12 · 10:00 CET">329 companies · 9 sectors</span></div>
         <h1 class="hero-title">Poland's<br>Deep Tech</h1>
         <p class="hero-sub">An Investor's Guidebook 2026</p>
         <p class="hero-tagline">The essential guide to Poland's emerging deep-tech ecosystem: its companies, capital, research base and the sectors with the strongest investment potential.</p>
@@ -275,17 +276,18 @@ footer{padding:36px 0;border-top:1px solid var(--bd)}
 
       <div class="form-card" id="download">
         <div class="countdown" data-countdown role="timer" aria-live="off">
-          <div class="cd-label">Published Wed 16.12.2026, 10:00 CET</div>
+          <div class="cd-label">The guidebook goes live in</div>
           <div class="cd-units">
             <div><b data-cd="d">0</b><span>days</span></div>
             <div><b data-cd="h">00</b><span>hours</span></div>
             <div><b data-cd="m">00</b><span>min</span></div>
             <div><b data-cd="s">00</b><span>sec</span></div>
           </div>
+          <div class="cd-date">Wednesday 16.12.2026 · 10:00 CET</div>
         </div>
         <form class="report-form" novalidate>
           <h2>Get Poland's Deep Tech Investor Guidebook 2026</h2>
-          <p class="form-note" data-pre="The guidebook is published on Wednesday 16 December at 10:00 CET. Leave your details and we'll email you the link the moment it's out.">Tell us where to send it and download the full guidebook.</p>
+          <p class="form-note" data-pre="Leave your details and we'll email you the link the moment it's out.">Tell us where to send it and download the full guidebook.</p>
           <div class="field">
             <label for="f1-name">Name</label>
             <input id="f1-name" name="name" type="text" autocomplete="name" required>
