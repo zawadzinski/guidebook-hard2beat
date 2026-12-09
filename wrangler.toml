@@ -1,6 +1,7 @@
 # Cloudflare Worker serving only guidebook.hard2beat.vc/api/* (the page stays on GitHub Pages).
 # Deployed 08.12.2026 (pre-launch queue added 09.12.2026) via the Cloudflare API; `npx wrangler deploy` from this folder does the same.
-# Secrets (never in git): TURNSTILE_SECRET_KEY, AIRTABLE_WEBHOOK_URL, BREVO_API_KEY
+# Secrets (never in git): TURNSTILE_SECRET_KEY, AIRTABLE_WEBHOOK_URL, AIRTABLE_REPORT_SENT_WEBHOOK_URL,
+# BREVO_API_KEY, ADMIN_TOKEN (manual send). Optional var AUTO_SEND = "false" turns off the launch-time cron send.
 name = "guidebook-api"
 main = "worker/src/index.js"
 compatibility_date = "2026-12-01"

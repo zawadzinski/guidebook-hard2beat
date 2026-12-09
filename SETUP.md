@@ -12,6 +12,9 @@ Status 09.12.2026: page on GitHub Pages, form backend live as a Cloudflare Worke
   2. sends the email with the guidebook link via the Brevo API (HTML built from `email/guidebook-email.html`).
   3. adds newsletter opt-ins to a Brevo list, if `BREVO_NEWSLETTER_LIST_ID` is set.
   The page only says "check your inbox". The link is never shown on the page.
+  4. after the email is sent, posts to a second Airtable automation ("Guidebook: report sent"), which sets
+     **Deeptech Report Sent At** on that lead's Guidebook row(s). It touches no other column (Notified at / Send 2027 notice
+     belong to THE MOAT).
 
 ## Launch mode (publication Wed 16.12.2026, 10:00 CET = 09:00 UTC)
 - The switch is keyed off one date: `CONFIG.LAUNCH_AT` in `index.html` and `LAUNCH_AT` in the Worker. No redeploy needed at launch.
@@ -36,7 +39,7 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" "https://guidebook.hard2beat.v
 # 2b. Send before LAUNCH_AT (deliberate early send)
 curl -s -X POST -H "Authorization: Bearer $TOKEN" "https://guidebook.hard2beat.vc/api/admin/send-queued?force=1"
 ```
-- One call sends up to 40 emails. Repeat while the answer says `"more": true`.
+- One call sends up to 20 emails. Repeat while the answer says `"more": true`.
 - It refuses to send while `GUIDEBOOK_URL` is the placeholder.
 - Nobody gets two emails: each person is removed from the queue once sent, and locked while being sent,
   so the manual run and the cron can overlap safely.
@@ -56,6 +59,7 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" "https://guidebook.hard2beat.v
 | `BREVO_API_KEY` | secret | Brevo > SMTP & API > API keys |
 | `TURNSTILE_SECRET_KEY` | secret | Turnstile widget "guidebook.hard2beat.vc form" |
 | `AIRTABLE_WEBHOOK_URL` | secret | webhook URL of the Airtable automation |
+| `AIRTABLE_REPORT_SENT_WEBHOOK_URL` | secret | webhook of the Airtable automation "Guidebook: report sent" |
 | `PENDING` | KV binding | namespace `guidebook-pending` (pre-launch queue) |
 
 The Turnstile **site key** is public and set in `CONFIG.TURNSTILE_SITE_KEY` in `index.html`.
