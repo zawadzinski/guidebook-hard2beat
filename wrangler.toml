@@ -6,12 +6,16 @@ name = "guidebook-api"
 main = "worker/src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
-routes = [{ pattern = "guidebook.hard2beat.vc/api/*", zone_name = "hard2beat.vc" }]
+routes = [
+  { pattern = "guidebook.hard2beat.vc/api/*", zone_name = "hard2beat.vc" },
+  { pattern = "guidebook.hard2beat.vc/2026_Polands_Deep_Tech_Guidebook*", zone_name = "hard2beat.vc" },
+]
 
 [vars]
 LAUNCH_AT = "2026-12-16T09:00:00Z"   # 16.12.2026 10:00 CET; before this, signups are queued
 ALLOWED_ORIGINS = "https://guidebook.hard2beat.vc"
-GUIDEBOOK_URL = "https://guidebook.hard2beat.vc/"   # TODO: replace with the real guidebook link
+GUIDEBOOK_URL = "https://guidebook.hard2beat.vc/2026_Polands_Deep_Tech_Guidebook/viewreport"   # link in emails
+REPORT_EMBED_URL = "https://docs.google.com/presentation/d/e/2PACX-1vTVsAupBGCMjPrNlDtixwRd9uxH9yb3r-1T2vBQWwIdqHXn23rnX8b_jbbnOdRjefk4LUQ_OSZeN3gS/pubembed?start=false&loop=false&delayms=3000"   # deck shown on the report page
 SENDER_EMAIL = "we@hard2beat.vc"
 SENDER_NAME = "Hard2beat"
 BREVO_NEWSLETTER_LIST_ID = ""

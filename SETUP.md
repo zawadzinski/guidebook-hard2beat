@@ -39,6 +39,10 @@ curl -s -X POST -H "Authorization: Bearer $TOKEN" "https://guidebook.hard2beat.v
 # 2b. Send before LAUNCH_AT (deliberate early send)
 curl -s -X POST -H "Authorization: Bearer $TOKEN" "https://guidebook.hard2beat.vc/api/admin/send-queued?force=1"
 ```
+- **Test without touching anyone:** `...send-queued?test=you@hard2beat.vc` emails the launch email to that address only
+  (add `&link=https://...` to try a specific link). Nothing is queued, sent or stamped in Airtable.
+- **Test the real path for one person:** `...send-queued?only=you@hard2beat.vc&link=https://...` sends that person's
+  queued email, removes them from the queue and stamps "Deeptech Report Sent At". Sign up with your own address first.
 - One call sends up to 20 emails. Repeat while the answer says `"more": true`.
 - It refuses to send while `GUIDEBOOK_URL` is the placeholder.
 - Nobody gets two emails: each person is removed from the queue once sent, and locked while being sent,
@@ -72,3 +76,10 @@ Edit `email/guidebook-email.html`, run `node scripts/build-email.mjs`, then `npx
 
 ## Notes
 - Airtable automation must stay **on** in Airtable, or leads are not stored (emails still go out).
+
+## Report page (15.12.2026)
+
+`https://guidebook.hard2beat.vc/2026_Polands_Deep_Tech_Guidebook/viewreport` is served by the Worker
+(`reportPage()` in worker/src/index.js; Cloudflare route `guidebook.hard2beat.vc/2026_Polands_Deep_Tech_Guidebook*`; the old `_viewreport` path 301-redirects; a small script keeps keyboard focus in the deck so arrow keys work without a click; top-right "Full screen" button (only where the Fullscreen API exists, so not on iPhone) and "Join THE MOAT 2027" button; our bar hidden in phone landscape; frame sized for the embed's ~35px toolbar; phone-portrait hint to rotate). It embeds the published Google Slides deck
+from the `REPORT_EMBED_URL` var on our domain, with `noindex`. `GUIDEBOOK_URL` (the link in emails) points to this page,
+so swapping the deck later only needs a new `REPORT_EMBED_URL`, not new emails.
