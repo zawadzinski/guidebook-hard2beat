@@ -50,6 +50,8 @@ const REPORT_PATH = '/2026_Polands_Deep_Tech_Guidebook/viewreport';
 function reportPage(env) {
   if (!env.REPORT_EMBED_URL) return json({ error: 'not_found' }, 404);
   const title = "Poland's Deep Tech: An Investor's Guidebook 2026 | Hard2beat";
+  // Same deck opened directly in Google Slides (the /pub view instead of /pubembed).
+  const pubUrl = env.REPORT_EMBED_URL.replace('/pubembed', '/pub');
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
@@ -65,22 +67,25 @@ html,body{margin:0;height:100%;background:#0c0c14;color:#eeedf2;font-family:Inte
 .bar .cta[hidden]{display:none}
 .right{gap:12px}.right .sub{margin-right:8px}
 /* The embed adds a ~35px toolbar under the slide: size the frame so the slide itself fills the width. */
-.wrap{--tb:35px;--w:min(100vw - 32px,(100vh - 84px - var(--tb)) * 16 / 9);height:calc(100vh - 52px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;box-sizing:border-box}
-@supports (height:100dvh){.wrap{--w:min(100vw - 32px,(100dvh - 84px - var(--tb)) * 16 / 9);height:calc(100dvh - 52px)}}
+.wrap{--tb:35px;--w:min(100vw - 32px,(100vh - 118px - var(--tb)) * 16 / 9);height:calc(100vh - 52px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;box-sizing:border-box}
+@supports (height:100dvh){.wrap{--w:min(100vw - 32px,(100dvh - 118px - var(--tb)) * 16 / 9);height:calc(100dvh - 52px)}}
 .frame{width:var(--w);height:calc(var(--w) * 9 / 16 + var(--tb));background:#000}
 .frame:fullscreen{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center}
 .frame:fullscreen iframe{width:min(100vw,(100vh - 35px) * 16 / 9);height:calc(min(100vw,(100vh - 35px) * 16 / 9) * 9 / 16 + 35px)}
 iframe{width:100%;height:100%;border:0;display:block}
 .hint{display:none;margin:0;font-size:13px;color:#9b99a8;text-align:center}
+.gsp{margin:0;font-size:12px;color:#8a8898;text-align:center}
+.gs{font-size:12px;color:#8a8898;text-decoration:none;border-bottom:1px solid #333358;padding-bottom:1px}
+.gs:hover{color:#eeedf2;border-color:#9b30b0}
 @media (max-width:760px){.bar .sub{display:none}}
 @media (max-width:600px){.fs-l{display:none}.bar .cta{padding:8px 11px}.bar{padding:0 16px}}
 @media (max-width:600px) and (orientation:portrait){.hint{display:block}}
 /* Phone in landscape: hide our bar and padding so the deck uses the whole screen height. */
-@media (max-height:500px) and (orientation:landscape){.bar{display:none}.wrap{--w:min(100vw,(100vh - var(--tb)) * 16 / 9);height:100vh;padding:0;gap:0}
+@media (max-height:500px) and (orientation:landscape){.bar,.gsp{display:none}.wrap{--w:min(100vw,(100vh - var(--tb)) * 16 / 9);height:100vh;padding:0;gap:0}
 @supports (height:100dvh){.wrap{--w:min(100vw,(100dvh - var(--tb)) * 16 / 9);height:100dvh}}}
 </style></head><body>
 <div class="bar"><a class="logo" href="https://guidebook.hard2beat.vc/">HARD2BEAT</a><div class="right"><span class="sub">Poland's Deep Tech: An Investor's Guidebook 2026</span><button class="cta" id="fs" type="button" aria-label="Full screen" hidden><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9"/></svg><span class="fs-l">Full screen</span></button><a class="cta" href="https://themoat.hard2beat.vc/">Join THE MOAT 2027 &rarr;</a></div></div>
-<div class="wrap"><div class="frame"><iframe id="deck" src="${esc(env.REPORT_EMBED_URL)}" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true" title="${esc(title)}"></iframe></div><p class="hint">Tip: turn your phone sideways for a bigger view.</p></div>
+<div class="wrap"><div class="frame"><iframe id="deck" src="${esc(env.REPORT_EMBED_URL)}" allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true" title="${esc(title)}"></iframe></div><p class="hint">Tip: turn your phone sideways for a bigger view.</p><p class="gsp">Problems viewing? <a class="gs" href="${esc(pubUrl)}" target="_blank" rel="noopener">View it directly in Google Slides</a></p></div>
 <script>
 // Keep keyboard focus inside the deck, so arrow keys flip slides without clicking it first.
 (function(){var f=document.getElementById('deck');
